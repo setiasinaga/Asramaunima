@@ -54,6 +54,12 @@ if (!empty($page)) {
                 break;
         // end of permbayaran
 
+        // lihat bukti
+            case'lihat_bukti':
+                include './pages/lihat_bukti/index.php';
+                break;
+        // end
+
         case 'info':
             include './pages/info/index.php';
             break;

@@ -147,6 +147,7 @@ $peringatan = (date('d') >= 1)
                                 <th>Jumlah Tagihan</th>
                                 <th>Bukti Pembayaran</th>
                                 <th>Upload Bukti</th>
+                                <th>Password</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -167,7 +168,19 @@ $peringatan = (date('d') >= 1)
                                 </td>
                                 <td>Setiap tanggal 20</td>
                                 <td>Rp. 250.000</td>
-                                <td><?= $bukti_pembayaran ?></td>
+
+                                <!-- bukti permbayaran -->
+                                <!-- <td><?= $bukti_pembayaran ?></td> -->
+                                <td>
+                                    <form action="index.php?q=lihat_bukti" method="POST">
+                                        <input type="hidden" name="pembayaran_id"
+                                            value="<?= htmlspecialchars($row['id']) ?>">
+                                        <label for="password">Password Dekripsi:</label>
+                                        <input type="password" name="password">
+                                        <button type="submit" class="btn btn-sm btn-primary">Lihat</button>
+                                    </form>
+                                </td>
+                                <!-- end of bukti pembayaran -->
                                 <td>
                                     <!-- <form action="index.php?q=upload_bukti_pembayaran" method="POST"
                                         enctype="multipart/form-data">
@@ -191,9 +204,10 @@ $peringatan = (date('d') >= 1)
                                         <input type="hidden" name="mahasiswa_id" value="123"> -->
                                         <!-- Sesuaikan dengan ID pembayaran -->
 
-                                        <button type="submit">Upload & Enkripsi</button>
+                                        <button type="submit" class="btn btn-sm btn-primary">Upload & Enkripsi</button>
                                     </form>
                                 </td>
+                                <td><?= $row['password'] ?></td>
                             </tr>
                             <?php 
                     $no++;

@@ -79,9 +79,8 @@ $resultPembayaran = $conn->query($queryPembayaran);
                                 <th>Bulan</th>
                                 <th>Nomor Kamar</th>
                                 <th>Status</th>
-                                <th>Password</th>
                                 <th>Bukti Pembayaran</th>
-                                <th>Aksi</th>
+                                <th>Password</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -115,13 +114,14 @@ $resultPembayaran = $conn->query($queryPembayaran);
                                         <button type="submit">Lihat Bukti Pembayaran</button>
                                     </form>
                                 </td>
-                                <td>
+                                <!-- <td>
                                     <?php if ($row['status'] !== 'verified'): ?>
                                     <a href="index.php?q=verifikasi_pembayaran&id=<?= $row['id'] ?>"
                                         class="btn btn-success btn-sm">Verifikasi</a>
                                     <?php endif; ?>
+                                </td> -->
+                                <td><?= $row['password'] ? htmlspecialchars($row['password']) : '<i class="fa fa-lock-open" title="Tidak ada password"></i>' ?>
                                 </td>
-                                <td><?= htmlspecialchars($row['password']) ?></td>
                             </tr>
                             <?php 
                                 $no++;
