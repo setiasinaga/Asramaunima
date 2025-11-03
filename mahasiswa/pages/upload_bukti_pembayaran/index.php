@@ -9,12 +9,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (!empty($_FILES['bukti']['name']) && !empty($password)) {
         $file_tmp = $_FILES['bukti']['tmp_name'];
-        $file_name = time() . "_" . $_FILES['bukti']['name']; // Nama unik
-        $encrypted_file = "uploads/" . $file_name; // Simpan di folder uploads
+        $file_name = time() . "_" . $_FILES['bukti']['name']; // Nama unik untuk file
+                $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION)); // Mendapatkan ekstensi file
+
+
+                if ($file_ext != 'pdf') {
+            echo "<script>alert('Hanya file PDF yang diperbolehkan.'); window.location='index.php';</script>";
+            exit;
+        }
+        $encrypted_file = "uploads/" . $file_name . ".enc"; // Nama file terenkripsi (dengan ekstensi .enc)
 
         // Enkripsi file
         if (encryptFile($file_tmp, $encrypted_file, $password)) {
-            // Simpan nama file ke database
+            // Simpan nama file terenkripsi ke database
             $query = "UPDATE pembayaran SET bukti_pembayaran=?, password=? WHERE id=?";
             $stmt = $conn->prepare($query);
             $stmt->bind_param("ssi", $file_name, $password, $pembayaran_id);
@@ -45,13 +52,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         echo "<script>alert('Pilih file dan masukkan password.'); window.location='index.php';</script>";
     }
 }
-
-// // Kalau admin lebih dari satu dan kamu ingin broadcast ke semua admin, tinggal diganti bagian ini:
-// $getAdmins = $conn->query("SELECT id FROM users WHERE role = 'admin'");
-// while ($admin = $getAdmins->fetch_assoc()) {
-//     $admin_id = $admin['id'];
-//     $conn->query("INSERT INTO notifikasi (user_id, judul, pesan, icon, warna, status) 
-//                   VALUES ('$admin_id', '$judul', '$pesan', '$icon', '$warna', '$status')");
-// }
-
 ?>

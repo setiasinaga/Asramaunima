@@ -1,59 +1,35 @@
 <?php
-
-// Fungsi untuk mengenkripsi file dengan AES-128-CBC
-function encryptFile($inputFile, $outputFile, $password) {
-    $key = substr(hash('sha256', $password, true), 0, 16); // Ambil 16 byte dari hash password
-    $iv = openssl_random_pseudo_bytes(16); // Generate IV secara acak
-
-    // Baca isi file
-    $fileContent = file_get_contents($inputFile);
-    if ($fileContent === false) {
-        return false; // Gagal membaca file
-    }
-
-    // Enkripsi isi file
-    $encryptedContent = openssl_encrypt($fileContent, 'AES-128-CBC', $key, OPENSSL_RAW_DATA, $iv);
-    if ($encryptedContent === false) {
-        return false; // Gagal enkripsi
-    }
-
-    // Gabungkan IV + Encrypted Data
-    $finalData = $iv . $encryptedContent;
-
-    // Simpan hasil enkripsi ke file baru
-    if (file_put_contents($outputFile, $finalData) === false) {
-        return false; // Gagal menyimpan file
-    }
-
-    return true;
+function encryptFile($file_path, $encrypted_file, $password) {
+    $key = substr(hash('sha256', $password, true), 0, 16); // Buat kunci dari password
+    $iv = openssl_random_pseudo_bytes(16); // IV random untuk keamanan lebih baik
+    
+    $file_data = file_get_contents($file_path);
+    $encrypted_data = openssl_encrypt($file_data, 'aes-128-cbc', $key, OPENSSL_RAW_DATA, $iv);
+    
+    // Simpan dalam format Base64 agar bisa disimpan dengan aman
+    $encrypted_content = base64_encode($iv . $encrypted_data);
+    
+    // Simpan hasil enkripsi ke file
+    return file_put_contents($encrypted_file, $encrypted_content) !== false;
 }
 
-// Fungsi untuk mendekripsi file dengan AES-128-CBC
-function decryptFile($inputFile, $outputFile, $password) {
-    $key = substr(hash('sha256', $password, true), 0, 16); // Ambil 16 byte dari hash password
-
-    // Baca isi file terenkripsi
-    $fileContent = file_get_contents($inputFile);
-    if ($fileContent === false || strlen($fileContent) < 16) {
-        return false; // File tidak valid
+function decryptFile($encrypted_file, $decrypted_file, $password) {
+    $key = substr(hash('sha256', $password, true), 0, 16);
+    $data = file_get_contents($encrypted_file);
+    
+    if (!$data) {
+        return false;
     }
 
-    // Ambil IV dan data terenkripsi
-    $iv = substr($fileContent, 0, 16);
-    $encryptedData = substr($fileContent, 16);
+    $decoded_data = base64_decode($data);
+    
+    // Ambil IV dan ciphertext dari data yang sudah didecode
+    $iv = substr($decoded_data, 0, 16);
+    $ciphertext = substr($decoded_data, 16);
+    
+    $decrypted_data = openssl_decrypt($ciphertext, 'aes-128-cbc', $key, OPENSSL_RAW_DATA, $iv);
 
-    // Dekripsi isi file
-    $decryptedContent = openssl_decrypt($encryptedData, 'AES-128-CBC', $key, OPENSSL_RAW_DATA, $iv);
-    if ($decryptedContent === false) {
-        return false; // Gagal dekripsi (password salah atau data rusak)
-    }
-
-    // Simpan hasil dekripsi ke file baru
-    if (file_put_contents($outputFile, $decryptedContent) === false) {
-        return false; // Gagal menyimpan file
-    }
-
-    return true;
+    // Simpan hasil dekripsi ke dalam file
+    return file_put_contents($decrypted_file, $decrypted_data) !== false;
 }
-
 ?>
